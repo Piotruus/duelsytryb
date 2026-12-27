@@ -246,17 +246,6 @@ class Commands implements TabExecutor {
                     if (pl.game.locked) new ArrayList<>(pl.game.queue.keySet()).forEach(id -> pl.game.leaveQueue(Bukkit.getPlayer(id)));
                     pl.msg(s, pl.game.locked ? "&cKolejki zablokowane." : "&aKolejki odblokowane.");
                 }
-                case "test" -> {
-                    Player p = (Player) s;
-                    ItemStack hand = p.getInventory().getItemInMainHand();
-                    pl.msg(s, "Wersja: &a" + pl.getDescription().getVersion());
-                    pl.msg(s, "Lobby: &f" + (pl.lobby() == null ? "&cNIE USTAWIONE" : pl.lobby().getWorld().getName()) + " &7| Twoj swiat: &f" + p.getWorld().getName());
-                    pl.msg(s, "Tryb: &f" + p.getGameMode() + " &7| W walce: &f" + (pl.game.match(p) != null));
-                    pl.msg(s, "Item w rece: &f" + hand.getType() + " &7| z menu: &f" + (hand.hasItemMeta() && hand.getItemMeta().getPersistentDataContainer().has(Duels.KEY)));
-                    pl.msg(s, "Kity: &f" + pl.kitNames().size() + " &7| Areny: &f" + pl.arenaNames().size());
-                    pl.lobbyItems(p);
-                    pl.msg(s, "&aDano nowe itemy lobby.");
-                }
                 default -> HELP.forEach(h -> s.sendMessage(Duels.c(h)));
             }
         } catch (ArrayIndexOutOfBoundsException | NumberFormatException | ClassCastException e) {

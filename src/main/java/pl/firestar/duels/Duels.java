@@ -16,7 +16,6 @@ public class Duels extends JavaPlugin {
     YamlConfiguration kits, arenas, data;
     Game game;
     Menus menus;
-    static final NamespacedKey KEY = new NamespacedKey("firestarduels", "menu");
 
     @Override
     public void onEnable() {
@@ -33,13 +32,17 @@ public class Duels extends JavaPlugin {
         data = load("data.yml");
         game = new Game(this);
         menus = new Menus(this);
-        new Setup(this).run(fresh);
         getServer().getPluginManager().registerEvents(new Events(this), this);
         getServer().getPluginManager().registerEvents(menus, this);
         Commands c = new Commands(this);
         for (String name : getDescription().getCommands().keySet()) {
             getCommand(name).setExecutor(c);
             getCommand(name).setTabCompleter(c);
+        }
+        try {
+            new Setup(this).run(fresh);
+        } catch (Exception ex) {
+            getLogger().log(java.util.logging.Level.SEVERE, "Blad przy tworzeniu kitow/aren", ex);
         }
         getServer().getScheduler().runTaskTimer(this, () -> {
             game.tick();
@@ -146,7 +149,6 @@ public class Duels extends JavaPlugin {
         meta.setDisplayName(c(name));
         meta.setLore(Arrays.stream(lore).map(Duels::c).toList());
         meta.addItemFlags(org.bukkit.inventory.ItemFlag.HIDE_ATTRIBUTES);
-        meta.getPersistentDataContainer().set(KEY, org.bukkit.persistence.PersistentDataType.BYTE, (byte) 1);
         i.setItemMeta(meta);
         return i;
     }
