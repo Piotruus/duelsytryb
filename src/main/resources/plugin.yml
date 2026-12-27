@@ -1,5 +1,5 @@
 name: FirestarDuels
-version: '1.0'
+version: '1.5'
 main: pl.firestar.duels.Duels
 api-version: '1.21'
 softdepend: [PlaceholderAPI, Multiverse-Core]

@@ -221,7 +221,7 @@ class Events implements Listener {
     @EventHandler
     public void use(PlayerInteractEvent e) {
         Player p = e.getPlayer();
-        if (!pl.inLobbyWorld(p) || pl.game.match(p) != null || e.getHand() != org.bukkit.inventory.EquipmentSlot.HAND
+        if (pl.game.match(p) != null || e.getHand() != org.bukkit.inventory.EquipmentSlot.HAND
                 || !e.getAction().isRightClick() || e.getItem() == null || !e.getItem().hasItemMeta()
                 || !e.getItem().getItemMeta().getPersistentDataContainer().has(Duels.KEY)) return;
         e.setCancelled(true);
