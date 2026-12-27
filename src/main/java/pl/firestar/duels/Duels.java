@@ -16,12 +16,17 @@ public class Duels extends JavaPlugin {
     YamlConfiguration kits, arenas, data;
     Game game;
     Menus menus;
+    static final NamespacedKey KEY = new NamespacedKey("firestarduels", "menu");
 
     @Override
     public void onEnable() {
         saveDefaultConfig();
         kits = load("kits.yml");
         boolean fresh = !new File(getServer().getWorldContainer(), Setup.WORLD).exists();
+        for (String name : List.of(Setup.WORLD, Setup.END)) {
+            World loaded = Bukkit.getWorld(name);
+            if (loaded != null && !(loaded.getGenerator() instanceof Setup.Empty)) Bukkit.unloadWorld(loaded, true);
+        }
         new WorldCreator(Setup.WORLD).generator(new Setup.Empty()).createWorld();
         new WorldCreator(Setup.END).environment(World.Environment.THE_END).generator(new Setup.Empty()).createWorld();
         arenas = load("arenas.yml");
@@ -141,6 +146,7 @@ public class Duels extends JavaPlugin {
         meta.setDisplayName(c(name));
         meta.setLore(Arrays.stream(lore).map(Duels::c).toList());
         meta.addItemFlags(org.bukkit.inventory.ItemFlag.HIDE_ATTRIBUTES);
+        meta.getPersistentDataContainer().set(KEY, org.bukkit.persistence.PersistentDataType.BYTE, (byte) 1);
         i.setItemMeta(meta);
         return i;
     }
