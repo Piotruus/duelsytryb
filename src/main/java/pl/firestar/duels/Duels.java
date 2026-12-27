@@ -21,10 +21,13 @@ public class Duels extends JavaPlugin {
     public void onEnable() {
         saveDefaultConfig();
         kits = load("kits.yml");
+        boolean fresh = !new File(getServer().getWorldContainer(), Setup.WORLD).exists();
+        new WorldCreator(Setup.WORLD).generator(new Setup.Empty()).createWorld();
         arenas = load("arenas.yml");
         data = load("data.yml");
         game = new Game(this);
         menus = new Menus(this);
+        new Setup(this).run(fresh);
         getServer().getPluginManager().registerEvents(new Events(this), this);
         getServer().getPluginManager().registerEvents(menus, this);
         Commands c = new Commands(this);
@@ -38,6 +41,11 @@ public class Duels extends JavaPlugin {
         }, 20, 20);
         getServer().getScheduler().runTaskTimer(this, this::saveData, 1200, 1200);
         if (getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) new Papi(this).register();
+    }
+
+    @Override
+    public org.bukkit.generator.ChunkGenerator getDefaultWorldGenerator(String world, String id) {
+        return new Setup.Empty();
     }
 
     @Override

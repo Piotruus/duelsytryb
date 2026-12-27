@@ -60,12 +60,34 @@ class Events implements Listener {
             e.setCancelled(true);
             return;
         }
+        if (pl.kits.getBoolean("kity." + m.kit + ".sumo")) e.setDamage(0);
+        if (pl.kits.getBoolean("kity." + m.kit + ".boxing")) {
+            e.setDamage(0);
+            if (attacker != null) {
+                int n = m.hits.merge(attacker.getUniqueId(), 1, Integer::sum);
+                attacker.sendActionBar(net.kyori.adventure.text.Component.text("Trafienia: " + n + "/100"));
+                if (n >= 100) {
+                    for (var id : new java.util.ArrayList<>(m.teams.get(m.team(p.getUniqueId())))) {
+                        Player foe = Bukkit.getPlayer(id);
+                        if (foe != null && pl.game.match(foe) == m) pl.game.eliminate(foe);
+                    }
+                }
+            }
+            return;
+        }
         boolean totem = p.getInventory().getItemInMainHand().getType() == Material.TOTEM_OF_UNDYING
                 || p.getInventory().getItemInOffHand().getType() == Material.TOTEM_OF_UNDYING;
         if (e.getFinalDamage() >= p.getHealth() && (!totem || e.getCause() == EntityDamageEvent.DamageCause.VOID)) {
             e.setCancelled(true);
             pl.game.eliminate(p);
         }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void regain(EntityRegainHealthEvent e) {
+        if (!(e.getEntity() instanceof Player p) || e.getRegainReason() != EntityRegainHealthEvent.RegainReason.SATIATED) return;
+        Game.Match m = pl.game.match(p);
+        if (m != null && pl.kits.getBoolean("kity." + m.kit + ".bez-regeneracji")) e.setCancelled(true);
     }
 
     @EventHandler

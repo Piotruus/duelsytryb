@@ -43,6 +43,11 @@ class Menus implements Listener {
             m.slots.put(i, kit);
             i += i % 9 == 7 ? 3 : 1;
         }
+        List<String> enabled = pl.kitNames().stream().filter(pl::kitEnabled).toList();
+        if ((mode.equals("ranked") || mode.equals("unranked")) && !enabled.isEmpty()) {
+            m.inv.setItem(48, Duels.item(Material.ENDER_CHEST, "&d&lLosowy zestaw", "&7Kliknij, aby wylosowac"));
+            m.slots.put(48, enabled.get(new Random().nextInt(enabled.size())));
+        }
         m.inv.setItem(49, Duels.item(Material.BARRIER, "&cZamknij"));
         p.openInventory(m.inv);
     }

@@ -8,18 +8,11 @@ UWAGA: plugin czysci ekwipunek graczy w swiecie lobby i przy wejsciu na serwer
 2. Zakladka Actions -> build -> po zielonym ptaszku pobierz artefakt FirestarDuels.
 3. Plik jar do plugins/ i restart serwera.
 
-## Pierwsza konfiguracja (jako OP)
-1. Stan w lobby: /da setlobby
-2. Zbierz itemy kitu do ekwipunku, ikone trzymaj w rece: /da kit create Miecz
-3. Kit z budowaniem: /da kit build UHC
-4. /da arena create a1, potem stan w odpowiednich miejscach:
-   /da arena pos1 a1   (start gracza 1)
-   /da arena pos2 a1   (start gracza 2)
-   /da arena rog1 a1   (dolny rog areny)
-   /da arena rog2 a1   (gorny, przeciwny rog; z zapasem w gore)
-5. Kazda arena obsluguje jedna walke naraz, wiec zrob ich kilka.
-
-Areny nie moga sie nakladac ani obejmowac lobby.
+## Start
+1. Wgraj jar i uruchom serwer: kity i areny (swiat duels_areny) tworza sie same.
+2. Stan w lobby i wpisz /da setlobby.
+Jesli /mv list nie pokazuje duels_areny:
+/mv import duels_areny normal --generator FirestarDuels   (Multiverse 4: -g FirestarDuels)
 
 ## Komendy graczy
 /kolejka /duel /party /leave /spec /stats /top /historia /kiteditor /savekit /resetkit

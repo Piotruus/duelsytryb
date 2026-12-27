@@ -29,6 +29,7 @@ class Game {
         final Set<UUID> spectators = new HashSet<>();
         final Map<Location, BlockData> changed = new LinkedHashMap<>();
         final Set<Location> placed = new HashSet<>();
+        final Map<UUID, Integer> hits = new HashMap<>();
 
         int time() { return seconds; }
 
@@ -80,6 +81,7 @@ class Game {
     String freeArena(String kit) {
         List<String> ok = new ArrayList<>();
         for (String a : pl.arenaNames()) {
+            if (pl.arenas.getBoolean("areny." + a + ".sumo") != pl.kits.getBoolean("kity." + kit + ".sumo")) continue;
             List<String> allowed = pl.arenas.getStringList("areny." + a + ".kity");
             if (arenaReady(a) && pl.arenas.getBoolean("areny." + a + ".wlaczona", true)
                     && (allowed.isEmpty() || allowed.contains(kit))
