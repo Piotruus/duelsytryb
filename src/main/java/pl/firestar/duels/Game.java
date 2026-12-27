@@ -81,7 +81,7 @@ class Game {
     String freeArena(String kit) {
         List<String> ok = new ArrayList<>();
         for (String a : pl.arenaNames()) {
-            if (pl.arenas.getBoolean("areny." + a + ".sumo") != pl.kits.getBoolean("kity." + kit + ".sumo")) continue;
+            if (!pl.arenaType(a).equals(pl.kitType(kit))) continue;
             List<String> allowed = pl.arenas.getStringList("areny." + a + ".kity");
             if (arenaReady(a) && pl.arenas.getBoolean("areny." + a + ".wlaczona", true)
                     && (allowed.isEmpty() || allowed.contains(kit))
@@ -223,6 +223,7 @@ class Game {
                     pl.add(u, won ? "wygrane" : "przegrane", 1);
                     pl.data.set(pl.path(u) + ".streak", won ? pl.stat(u, "streak") + 1 : 0);
                     pl.data.set(pl.path(u) + ".best", Math.max(pl.stat(u, "best"), pl.stat(u, "streak")));
+                    pl.daily(u, m.kit, won);
                     List<String> h = new ArrayList<>(pl.data.getStringList(pl.path(u) + ".historia"));
                     h.add(0, (won ? "W" : "P") + ";" + String.join(", ", m.teams.get(1 - t).stream().map(this::name).toList())
                             + ";" + m.kit + ";" + (m.ranked ? (won ? "+" : "-") + change : "-")

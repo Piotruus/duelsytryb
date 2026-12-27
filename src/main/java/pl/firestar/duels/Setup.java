@@ -11,7 +11,7 @@ import java.util.*;
 
 /** Gotowe kity i areny tworzone przy pierwszym starcie. */
 class Setup {
-    static final String WORLD = "duels_areny";
+    static final String WORLD = "duels_areny", END = "duels_end";
     static class Empty extends ChunkGenerator {}
 
     final Duels pl;
@@ -25,8 +25,17 @@ class Setup {
         w.setGameRule(GameRule.DO_WEATHER_CYCLE, false);
         w.setGameRule(GameRule.ANNOUNCE_ADVANCEMENTS, false);
         w.setTime(6000);
-        if (pl.kitNames().isEmpty()) kits();
-        if (pl.arenaNames().isEmpty()) arenas(w);
+        if (pl.kits.getInt("wersja") < 2) {
+            pl.kits.set("wersja", 2);
+            kits();
+        }
+        World end = Bukkit.getWorld(END);
+        end.setGameRule(GameRule.DO_MOB_SPAWNING, false);
+        end.setGameRule(GameRule.ANNOUNCE_ADVANCEMENTS, false);
+        if (pl.arenas.getInt("wersja") < 2) {
+            pl.arenas.set("wersja", 2);
+            new Maps(pl, w, end).build();
+        }
         Plugin mv = Bukkit.getPluginManager().getPlugin("Multiverse-Core");
         if (fresh && mv != null) {
             String flag = mv.getDescription().getVersion().startsWith("4") ? "-g" : "--generator";
@@ -138,55 +147,84 @@ class Setup {
 
         kit("Boxing", Material.DIAMOND_CHESTPLATE, one(it(Material.DIAMOND_SWORD, 1)), "boxing");
         kit("Sumo", Material.SLIME_BALL, new ItemStack[41], "sumo");
+        newKits();
         pl.save(pl.kits, "kits.yml");
+    }
+
+    void newKits() {
+        ItemStack[] k = new ItemStack[41];
+        armor(k, "DIAMOND", 3);
+        k[38] = en(Material.ELYTRA, Enchantment.PROTECTION, 1);
+        ItemStack mace = en(Material.MACE, Enchantment.DENSITY, 3);
+        mace.addUnsafeEnchantment(Enchantment.WIND_BURST, 1);
+        k[0] = mace;
+        k[1] = en(Material.DIAMOND_SWORD, Enchantment.SHARPNESS, 3);
+        k[2] = it(Material.WIND_CHARGE, 64);
+        k[3] = it(Material.ENDER_PEARL, 16);
+        k[4] = it(Material.GOLDEN_APPLE, 16);
+        k[5] = it(Material.FIREWORK_ROCKET, 64);
+        k[40] = it(Material.TOTEM_OF_UNDYING, 1);
+        k[9] = it(Material.TOTEM_OF_UNDYING, 1);
+        kit("AnarchiaEnd", Material.ELYTRA, k, "budowanie");
+        pl.kits.set("kity.AnarchiaEnd.typ", "end");
+
+        ItemStack[] c = k.clone();
+        c[1] = it(Material.END_CRYSTAL, 64);
+        c[2] = it(Material.OBSIDIAN, 64);
+        c[6] = en(Material.NETHERITE_SWORD, Enchantment.SHARPNESS, 5);
+        for (int i = 10; i < 16; i++) c[i] = it(Material.TOTEM_OF_UNDYING, 1);
+        kit("EndCrystal", Material.END_CRYSTAL, c, "budowanie");
+        pl.kits.set("kity.EndCrystal.typ", "end");
+
+        k = new ItemStack[41];
+        armor(k, "DIAMOND", 2);
+        k[0] = mace;
+        k[1] = en(Material.DIAMOND_AXE, Enchantment.SHARPNESS, 3);
+        k[2] = it(Material.WIND_CHARGE, 64);
+        k[3] = it(Material.GOLDEN_APPLE, 12);
+        k[4] = it(Material.ENDER_PEARL, 8);
+        k[40] = it(Material.SHIELD, 1);
+        kit("Mace", Material.MACE, k);
+
+        k = new ItemStack[41];
+        armor(k, "DIAMOND", 2);
+        k[0] = en(Material.DIAMOND_SWORD, Enchantment.KNOCKBACK, 2);
+        k[1] = it(Material.COBWEB, 2);
+        k[2] = it(Material.OBSIDIAN, 32);
+        k[3] = en(Material.DIAMOND_PICKAXE, Enchantment.EFFICIENCY, 3);
+        k[4] = it(Material.GOLDEN_APPLE, 8);
+        k[5] = it(Material.WATER_BUCKET, 1);
+        k[6] = it(Material.COBBLESTONE, 64);
+        k[7] = it(Material.ENDER_PEARL, 2);
+        kit("Nemosy", Material.BEDROCK, k, "budowanie");
+        pl.kits.set("kity.Nemosy.typ", "nemos");
+
+        look("Miecz", "Miecz", "#8e9eab:#eef2f3", "Czysty pojedynek na miecze.", "Liczy sie tylko aim i timing.");
+        look("Topor", "Topor", "#f7971e:#ffd200", "Topor, tarcza i kusza.", "Rozbij tarcze i zakoncz walke.");
+        look("UHC", "UHC", "#f9d423:#ff4e50", "Bez naturalnej regeneracji.", "Lawa, woda i zlote jablka.");
+        look("NoDebuff", "NoDebuff", "#ff416c:#ff9a9e", "Klasyk PvP z miksturami.", "Lecz sie szybciej niz rywal.");
+        look("Luk", "Luk", "#56ab2f:#a8e063", "Pojedynek strzelcow.", "Kazda strzala ma znaczenie.");
+        look("Crystal", "Crystal PvP", "#da22ff:#9733ee", "Krysztaly, obsydian i totemy.", "Walka dla najlepszych.");
+        look("Anarchia", "Anarchia", "#cb2d3e:#ef473a", "Pelny netherite bez litosci.", "Pajeczyny, perly i refy.");
+        look("Boxing", "Boxing", "#2193b0:#6dd5ed", "Pierwszy do 100 trafien wygrywa.", "Zero obrazen, sama technika.");
+        look("Sumo", "Sumo", "#11998e:#38ef7d", "Zrzuc rywala z platformy.", "Jeden blad i spadasz.");
+        look("AnarchiaEnd", "Anarchia - End", "#8e2de2:#ff00cc", "Walka w Endzie!", "Mace, elytra i ladunki wiatru.");
+        look("EndCrystal", "Anarchia - End Crystal", "#ff00cc:#333399", "Krysztaly pod niebem Endu.", "Elytra, mace i obsydian.");
+        look("Mace", "Mace", "#bdc3c7:#5d6d7e", "Wybij sie i uderz z gory.", "Im wyzej, tym mocniej.");
+        look("Nemosy", "Nemosy", "#434343:#bdbdbd", "Klatka z bedrocku.", "Knockback, pajeczyny i obsydian.");
+    }
+
+    void look(String id, String name, String gradient, String... desc) {
+        String p = "kity." + id;
+        if (!pl.kits.contains(p) || pl.kits.contains(p + ".gradient")) return;
+        pl.kits.set(p + ".nazwa", name);
+        pl.kits.set(p + ".gradient", gradient);
+        pl.kits.set(p + ".opis", List.of(desc));
     }
 
     static ItemStack[] one(ItemStack i) {
         ItemStack[] k = new ItemStack[41];
         k[0] = i;
         return k;
-    }
-
-    void arenas(World w) {
-        Material[][] themes = {
-                {Material.GRASS_BLOCK, Material.STONE_BRICKS}, {Material.SAND, Material.SMOOTH_SANDSTONE},
-                {Material.SNOW_BLOCK, Material.PACKED_ICE}, {Material.SMOOTH_STONE, Material.RED_CONCRETE},
-                {Material.GRASS_BLOCK, Material.DARK_OAK_PLANKS}, {Material.WHITE_CONCRETE, Material.BLACK_CONCRETE},
-                {Material.PODZOL, Material.DEEPSLATE_BRICKS}, {Material.MOSS_BLOCK, Material.MOSSY_STONE_BRICKS}};
-        for (int n = 0; n < themes.length; n++) {
-            int cx = n * 200;
-            for (int x = -21; x <= 21; x++)
-                for (int z = -21; z <= 21; z++) {
-                    boolean edge = Math.abs(x) >= 20 || Math.abs(z) >= 20 || x == 0;
-                    w.getBlockAt(cx + x, 100, z).setType(edge ? themes[n][1] : themes[n][0], false);
-                    for (int y = 97; y < 100; y++) w.getBlockAt(cx + x, y, z).setType(Material.STONE, false);
-                    if (Math.abs(x) == 21 || Math.abs(z) == 21) {
-                        w.getBlockAt(cx + x, 101, z).setType(themes[n][1], false);
-                        for (int y = 102; y <= 115; y++) w.getBlockAt(cx + x, y, z).setType(Material.BARRIER, false);
-                        if ((x + z) % 7 == 0) w.getBlockAt(cx + x, 102, z).setType(Material.SEA_LANTERN, false);
-                    }
-                }
-            save("arena" + (n + 1), w, cx, 0, 14, false);
-        }
-        for (int n = 0; n < 3; n++) {
-            int cx = n * 200, cz = 300;
-            for (int x = -7; x <= 7; x++)
-                for (int z = -7; z <= 7; z++) {
-                    double d = Math.sqrt(x * x + z * z);
-                    if (d <= 7) w.getBlockAt(cx + x, 100, cz + z).setType(d > 6 ? Material.RED_CONCRETE : Material.WHITE_CONCRETE, false);
-                }
-            save("sumo" + (n + 1), w, cx, cz, 4, true);
-        }
-        pl.save(pl.arenas, "arenas.yml");
-    }
-
-    void save(String name, World w, int cx, int cz, int off, boolean sumo) {
-        String p = "areny." + name;
-        pl.arenas.set(p + ".wlaczona", true);
-        pl.arenas.set(p + ".sumo", sumo);
-        pl.arenas.set(p + ".pos1", new Location(w, cx - off + .5, 101, cz + .5, -90, 0));
-        pl.arenas.set(p + ".pos2", new Location(w, cx + off + .5, 101, cz + .5, 90, 0));
-        pl.arenas.set(p + ".rog1", new Location(w, cx - 20, 96, cz - 20));
-        pl.arenas.set(p + ".rog2", new Location(w, cx + 20, 120, cz + 20));
     }
 }

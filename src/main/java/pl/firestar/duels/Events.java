@@ -233,7 +233,7 @@ class Events implements Listener {
             }
             case BOOK -> pl.menus.kits(p, "edit");
             case CLOCK -> pl.menus.history(p);
-            case EMERALD -> pl.menus.ranking(p);
+            case EMERALD -> pl.menus.topki(p);
             case RED_DYE -> pl.game.leaveQueue(p);
             default -> {}
         }

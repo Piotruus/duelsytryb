@@ -16,6 +16,7 @@ class Commands implements TabExecutor {
             "&c/da kit create|delete|save|load <nazwa>",
             "&c/da kit icon <nazwa> &7(item w rece)",
             "&c/da kit toggle|build|break <nazwa>",
+            "&c/da kit opis <nazwa> <linia|linia> &8| &c/da kit gradient <nazwa> #hex #hex",
             "&c/da kit list",
             "&c/da arena create|delete|toggle|tp <nazwa>",
             "&c/da arena pos1|pos2|rog1|rog2 <nazwa>",
@@ -36,6 +37,7 @@ class Commands implements TabExecutor {
         switch (cmd.getName()) {
             case "kolejka" -> { if (!g.busy(p)) pl.menus.kits(p, "ranked"); }
             case "top" -> pl.menus.ranking(p);
+            case "topki" -> pl.menus.topki(p);
             case "historia" -> pl.menus.history(p);
             case "kiteditor" -> pl.menus.kits(p, "edit");
             case "leave" -> {
@@ -258,6 +260,11 @@ class Commands implements TabExecutor {
         if (!a[1].equals("create") && !pl.kits.contains(path)) { pl.msg(s, "Nie ma takiego kitu."); return; }
         if (!n.matches("[A-Za-z0-9_-]+")) { pl.msg(s, "Nazwa: litery, cyfry, _ i -"); return; }
         switch (a[1]) {
+            case "opis" -> pl.kits.set(path + ".opis", List.of(String.join(" ", Arrays.copyOfRange(a, 3, a.length)).split("\\|")));
+            case "gradient" -> {
+                if (!a[3].matches("#[0-9a-fA-F]{6}") || !a[4].matches("#[0-9a-fA-F]{6}")) { pl.msg(s, "Podaj dwa kolory, np. #ff0000 #ffaa00"); return; }
+                pl.kits.set(path + ".gradient", a[3] + ":" + a[4]);
+            }
             case "create", "save" -> {
                 Player p = (Player) s;
                 if (pl.game.busy(p)) { pl.msg(s, "Wyjdz z walki/edytora."); return; }
@@ -314,7 +321,7 @@ class Commands implements TabExecutor {
         List<String> o = new ArrayList<>();
         if (cmd.getName().equals("duelsadmin")) {
             if (a.length == 1) o.addAll(List.of("help", "setlobby", "reload", "kit", "arena", "elo", "resetstats", "season", "ban", "unban", "stop", "stopall", "matches", "lock"));
-            else if (a.length == 2 && a[0].equals("kit")) o.addAll(List.of("create", "delete", "save", "load", "icon", "toggle", "build", "break", "list"));
+            else if (a.length == 2 && a[0].equals("kit")) o.addAll(List.of("create", "delete", "save", "load", "icon", "opis", "gradient", "toggle", "build", "break", "list"));
             else if (a.length == 2 && a[0].equals("arena")) o.addAll(List.of("create", "delete", "toggle", "tp", "pos1", "pos2", "rog1", "rog2", "kit", "list"));
             else if (a.length == 3 && a[0].equals("kit")) o.addAll(pl.kitNames());
             else if (a.length == 3 && a[0].equals("arena")) o.addAll(pl.arenaNames());

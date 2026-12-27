@@ -11,6 +11,7 @@ commands:
   spec: { description: Ogladaj walke }
   stats: { description: Statystyki, aliases: [staty] }
   top: { description: Ranking ELO, aliases: [ranking] }
+  topki: { description: Wszystkie topki }
   historia: { description: Historia walk }
   kiteditor: { description: Edytor kitow, aliases: [ke] }
   savekit: { description: Zapisz uklad kitu }

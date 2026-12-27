@@ -37,9 +37,20 @@ class Menus implements Listener {
             if (!pl.kitEnabled(kit) || i > 43) continue;
             Material icon = Material.matchMaterial(pl.kits.getString("kity." + kit + ".ikona", "IRON_SWORD"));
             long waiting = pl.game.queue.values().stream().filter(t -> t.kit().equals(kit)).count();
-            List<String> lore = new ArrayList<>(List.of("&7W kolejce: &f" + waiting, "&7Twoje ELO: &e" + pl.elo(p.getUniqueId(), kit), "", "&6TOP 3:"));
-            pl.top(kit).stream().limit(3).forEach(t -> lore.add("&8- &f" + t.getKey() + " &e" + t.getValue()));
-            m.inv.setItem(i, Duels.item(icon == null ? Material.IRON_SWORD : icon, "&c&l" + kit, lore.toArray(String[]::new)));
+            List<String> lore = new ArrayList<>();
+            lore.add("");
+            pl.kits.getStringList("kity." + kit + ".opis").forEach(line -> lore.add("&7" + line));
+            lore.add("");
+            lore.add("&8| &f\u0262\u0280\u1d00\u1d04\u1d22\u1d07 \u1d21 \u1d0b\u1d0f\u029f\u1d07\u1d0a\u1d04\u1d07: &a" + waiting);
+            lore.add("");
+            lore.add("&8| &f\u1d1b\u1d0f\u1d183 &6\u1d21\u026a\u0274s\u1d1b\u0280\u1d07\u1d00\u1d0b &f\u1d05\u1d22\u026as\u026a\u1d00\u1d0a:");
+            int pos = 1;
+            for (var t : pl.todayTop(kit)) lore.add("   &6" + pos++ + ". &f" + t.getKey() + ": &e" + t.getValue());
+            if (pos == 1) lore.add("   &8Brak - badz pierwszy!");
+            lore.add("");
+            lore.add("&8| &7Twoje ELO: &e" + pl.elo(p.getUniqueId(), kit));
+            lore.add("&a\u25b6 Kliknij, aby wybrac");
+            m.inv.setItem(i, Duels.item(icon == null ? Material.IRON_SWORD : icon, pl.display(kit), lore.toArray(String[]::new)));
             m.slots.put(i, kit);
             i += i % 9 == 7 ? 3 : 1;
         }
@@ -67,6 +78,30 @@ class Menus implements Listener {
                     kit == null ? "&6&lTOP 10 OGOLNY" : "&a&lTOP 10: " + kit, lore.toArray(String[]::new)));
         }
         p.openInventory(m.inv);
+    }
+
+    void topki(Player p) {
+        Menu m = new Menu("top", 54, "&8Topki serwera");
+        m.inv.setItem(11, board(Material.NETHER_STAR, Duels.grad("TOP ELO", "#f7971e", "#ffd200"), pl.top(null), " ELO"));
+        m.inv.setItem(13, board(Material.DIAMOND_SWORD, Duels.grad("TOP WYGRANE", "#00c6ff", "#7df9ff"), pl.topStat("wygrane"), " wygr."));
+        m.inv.setItem(15, board(Material.BLAZE_POWDER, Duels.grad("TOP WINSTREAK", "#ff2e2e", "#ffb02e"), pl.topStat("best"), " serii"));
+        int i = 28;
+        for (String kit : pl.kitNames()) {
+            if (i > 52) break;
+            Material icon = Material.matchMaterial(pl.kits.getString("kity." + kit + ".ikona", "PAPER"));
+            m.inv.setItem(i, board(icon == null ? Material.PAPER : icon, pl.display(kit), pl.top(kit), " ELO"));
+            i += i % 9 == 7 ? 3 : 1;
+        }
+        p.openInventory(m.inv);
+    }
+
+    org.bukkit.inventory.ItemStack board(Material icon, String title, List<Map.Entry<String, Integer>> list, String unit) {
+        List<String> lore = new ArrayList<>();
+        lore.add("");
+        int pos = 1;
+        for (var t : list) lore.add("&e" + pos++ + ". &f" + t.getKey() + " &8- &a" + t.getValue() + unit);
+        if (list.isEmpty()) lore.add("&7Brak danych");
+        return Duels.item(icon, title, lore.toArray(String[]::new));
     }
 
     void history(Player p) {

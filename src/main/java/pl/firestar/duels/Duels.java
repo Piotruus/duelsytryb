@@ -23,6 +23,7 @@ public class Duels extends JavaPlugin {
         kits = load("kits.yml");
         boolean fresh = !new File(getServer().getWorldContainer(), Setup.WORLD).exists();
         new WorldCreator(Setup.WORLD).generator(new Setup.Empty()).createWorld();
+        new WorldCreator(Setup.END).environment(World.Environment.THE_END).generator(new Setup.Empty()).createWorld();
         arenas = load("arenas.yml");
         data = load("data.yml");
         game = new Game(this);
@@ -69,6 +70,68 @@ public class Duels extends JavaPlugin {
     void saveData() { save(data, "data.yml"); }
 
     static String c(String s) { return ChatColor.translateAlternateColorCodes('&', s); }
+
+    /** Gradient hex (&x...) z pogrubieniem. */
+    static String grad(String text, String from, String to) {
+        int a = Integer.parseInt(from.substring(1), 16), b = Integer.parseInt(to.substring(1), 16);
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < text.length(); i++) {
+            double t = text.length() < 2 ? 0 : (double) i / (text.length() - 1);
+            int rgb = 0;
+            for (int s = 16; s >= 0; s -= 8)
+                rgb |= (int) Math.round(((a >> s) & 255) * (1 - t) + ((b >> s) & 255) * t) << s;
+            out.append("\u00a7x");
+            for (char h : String.format("%06x", rgb).toCharArray()) out.append('\u00a7').append(h);
+            out.append("\u00a7l").append(text.charAt(i));
+        }
+        return out.toString();
+    }
+
+    String display(String kit) {
+        String[] g = kits.getString("kity." + kit + ".gradient", "#ff3b3b:#ffb13b").split(":");
+        return grad(kits.getString("kity." + kit + ".nazwa", kit).toUpperCase(), g[0], g[1]);
+    }
+
+    String kitType(String kit) {
+        return kits.getString("kity." + kit + ".typ", kits.getBoolean("kity." + kit + ".sumo") ? "sumo" : "zwykla");
+    }
+
+    String arenaType(String a) {
+        return arenas.getString("areny." + a + ".typ", arenas.getBoolean("areny." + a + ".sumo") ? "sumo" : "zwykla");
+    }
+
+    String day() { return "dzis." + java.time.LocalDate.now(); }
+
+    void daily(UUID u, String kit, boolean won) {
+        var old = data.getConfigurationSection("dzis");
+        if (old != null) for (String d : old.getKeys(false))
+            if (!day().endsWith(d)) data.set("dzis." + d, null);
+        String p = day() + "." + kit + "." + u;
+        int now = won ? data.getInt(p + ".teraz") + 1 : 0;
+        data.set(p + ".teraz", now);
+        data.set(p + ".best", Math.max(now, data.getInt(p + ".best")));
+    }
+
+    List<Map.Entry<String, Integer>> todayTop(String kit) {
+        List<Map.Entry<String, Integer>> list = new ArrayList<>();
+        var s = data.getConfigurationSection(day() + "." + kit);
+        if (s == null) return list;
+        for (String id : s.getKeys(false))
+            if (s.getInt(id + ".best") > 0) list.add(Map.entry(data.getString("gracze." + id + ".nick", "?"), s.getInt(id + ".best")));
+        list.sort((a, b) -> b.getValue() - a.getValue());
+        return list.subList(0, Math.min(3, list.size()));
+    }
+
+    /** Top 10 po statystyce: wygrane albo best. */
+    List<Map.Entry<String, Integer>> topStat(String key) {
+        List<Map.Entry<String, Integer>> list = new ArrayList<>();
+        var s = data.getConfigurationSection("gracze");
+        if (s == null) return list;
+        for (String id : s.getKeys(false))
+            if (s.getInt(id + "." + key) > 0) list.add(Map.entry(s.getString(id + ".nick", "?"), s.getInt(id + "." + key)));
+        list.sort((a, b) -> b.getValue() - a.getValue());
+        return list.subList(0, Math.min(10, list.size()));
+    }
 
     void msg(org.bukkit.command.CommandSender to, String s) { to.sendMessage(c("&8[&cDuels&8] &7" + s)); }
 
@@ -120,12 +183,12 @@ public class Duels extends JavaPlugin {
             p.getInventory().setItem(4, item(Material.RED_DYE, "&cOpusc kolejke"));
             return;
         }
-        p.getInventory().setItem(0, item(Material.IRON_SWORD, "&aKolejka rankingowa"));
-        p.getInventory().setItem(1, item(Material.STONE_SWORD, "&eKolejka zwykla"));
-        p.getInventory().setItem(2, item(Material.NAME_TAG, "&dParty"));
-        p.getInventory().setItem(4, item(Material.BOOK, "&bEdytor kitow"));
-        p.getInventory().setItem(7, item(Material.CLOCK, "&6Historia walk"));
-        p.getInventory().setItem(8, item(Material.EMERALD, "&aRanking ELO"));
+        p.getInventory().setItem(0, item(Material.IRON_SWORD, grad("KOLEJKA RANKINGOWA", "#ff2e2e", "#ffb02e")));
+        p.getInventory().setItem(1, item(Material.STONE_SWORD, grad("KOLEJKA ZWYKLA", "#ffe259", "#ffa751")));
+        p.getInventory().setItem(2, item(Material.NAME_TAG, grad("PARTY", "#da22ff", "#ff6fd8")));
+        p.getInventory().setItem(4, item(Material.BOOK, grad("EDYTOR KITOW", "#00c6ff", "#7df9ff")));
+        p.getInventory().setItem(7, item(Material.CLOCK, grad("HISTORIA WALK", "#f7971e", "#ffd200")));
+        p.getInventory().setItem(8, item(Material.EMERALD, grad("TOPKI", "#11998e", "#38ef7d")));
     }
 
     // ---------- statystyki ----------
