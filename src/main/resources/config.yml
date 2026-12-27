@@ -1,0 +1,19 @@
+elo-start: 1000
+elo-k: 32
+# poczatkowa dopuszczalna roznica ELO i o ile rosnie co sekunde czekania
+zakres-elo: 100
+zakres-elo-na-sekunde: 25
+odliczanie: 5
+czas-walki-sekundy: 600
+# brak ELO, gdy obaj gracze maja to samo IP (przeciw nabijaniu)
+blokada-tego-samego-ip: true
+# wylacz, jesli scoreboard robi plugin TAB
+scoreboard: true
+scoreboard-tytul: '&c&lFIRESTAR.PL'
+komendy-w-walce: [leave, wyjdz, msg, r]
+rangi:
+  0: '&7Braz'
+  1100: '&fSrebro'
+  1250: '&6Zloto'
+  1400: '&bDiament'
+  1600: '&c&lMistrz'
